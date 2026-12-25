@@ -1,0 +1,17 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - shell: powershell
+        run: ./tests/run.ps1
+      - shell: pwsh
+        run: gh release create $env:GITHUB_REF_NAME whyawake.ps1 --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

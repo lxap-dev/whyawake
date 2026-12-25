@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 496" role="img" aria-label="Terminal output of .\whyawake.ps1"><rect width="900" height="496" rx="10" fill="#0d1117"/><g font-family="Consolas,Menlo,monospace" font-size="14">
+<text x="22" y="34" fill="#e6edf3" xml:space="preserve">&gt; .\whyawake.ps1</text>
+<text x="22" y="72" fill="#79c0ff" xml:space="preserve">WHY DID IT WAKE UP?</text>
+<text x="22" y="91" fill="#c9d1d9" xml:space="preserve">  2026-01-14 03:02  after 3 h 11 min of sleep</text>
+<text x="22" y="110" fill="#e3b341" xml:space="preserve">    Timer: svchost.exe, NT TASK\Contoso\NightlyBackup</text>
+<text x="22" y="129" fill="#c9d1d9" xml:space="preserve">  2026-01-13 07:41  after 8 h 24 min of sleep</text>
+<text x="22" y="148" fill="#e3b341" xml:space="preserve">    Device: Intel(R) Ethernet Connection</text>
+<text x="22" y="186" fill="#79c0ff" xml:space="preserve">WHAT IS ALLOWED TO WAKE IT?</text>
+<text x="22" y="205" fill="#c9d1d9" xml:space="preserve">  Task    \Contoso\NightlyBackup</text>
+<text x="22" y="224" fill="#7ee787" xml:space="preserve">    fix: $t = Get-ScheduledTask -TaskPath &#x27;\Contoso\&#x27; -TaskName &#x27;NightlyBackup&#x27;; $t.Settings.WakeToRun =</text>
+<text x="22" y="243" fill="#7ee787" xml:space="preserve">      $false; $t | Set-ScheduledTask</text>
+<text x="22" y="262" fill="#c9d1d9" xml:space="preserve">  Device  Intel(R) Ethernet Connection</text>
+<text x="22" y="281" fill="#c9d1d9" xml:space="preserve">  Device  HID-compliant mouse</text>
+<text x="22" y="300" fill="#7ee787" xml:space="preserve">    fix: powercfg /devicedisablewake &quot;&lt;device name&gt;&quot;   (keep one keyboard, so you can still wake the PC)</text>
+<text x="22" y="319" fill="#c9d1d9" xml:space="preserve">  Timers  plugged in: on</text>
+<text x="22" y="338" fill="#7ee787" xml:space="preserve">    fix: powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP RTCWAKE 0; powercfg /setactive</text>
+<text x="22" y="357" fill="#7ee787" xml:space="preserve">      SCHEME_CURRENT</text>
+<text x="22" y="395" fill="#79c0ff" xml:space="preserve">WHY DOES IT NOT GO TO SLEEP?</text>
+<text x="22" y="414" fill="#c9d1d9" xml:space="preserve">  It should sleep after 30 min without input while plugged in.</text>
+<text x="22" y="433" fill="#e3b341" xml:space="preserve">  PROCESS chrome.exe keeps SYSTEM on. Playing audio</text>
+<text x="22" y="471" fill="#c9d1d9" xml:space="preserve">whyawake 0.1.0 changed nothing. Fixes marked green are commands you can run yourself, as administrator.</text></g></svg>

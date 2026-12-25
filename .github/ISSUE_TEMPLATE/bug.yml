@@ -1,0 +1,16 @@
+name: Something is wrong
+description: Wrong result, missing case or crash
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Output
+      description: Remove names, paths or anything else you do not want to be public.
+      render: text
+  - type: input
+    attributes:
+      label: Version and operating system
