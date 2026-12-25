@@ -35,6 +35,14 @@ Assert-Equal $requests.Count 2 'request count'
 Assert-Equal "$($requests[0].Blocks)|$($requests[0].Type)|$($requests[0].Reason)" 'SYSTEM|DRIVER|An audio stream is currently in use.' 'request'
 Assert-Equal @(ConvertFrom-PowerRequest 'DISPLAY:', 'None.').Count 0 'no requests'
 
+# Real output of a German PC.
+$requests = @(ConvertFrom-PowerRequest 'SYSTEM:', '[DRIVER] USB Audio Device (USB\VID_03F0&PID_018B&MI_00\7&360de412&0&0000)', 'Ein Audiostream wird derzeit verwendet.', '[DRIVER] Legacykernelaufrufer', '', 'AWAYMODE:', '[PROCESS] \Device\HarddiskVolume3\Users\me\Spotify\Spotify.exe', 'Background Audio Playback')
+Assert-Equal (Format-Blocker $requests[0]) 'USB Audio Device keeps the PC awake. Reason: Ein Audiostream wird derzeit verwendet.' 'driver text'
+Assert-Equal (Format-Blocker $requests[1]) 'Legacykernelaufrufer keeps the PC awake.' 'driver without reason'
+Assert-Equal (Format-Blocker $requests[2]) 'Spotify.exe keeps the PC running in the background instead of sleeping. Reason: Background Audio Playback' 'process text'
+$wake = ConvertFrom-WakeEvent -Xml (New-WakeXml @{ WakeTimerOwner = '\Device\HarddiskVolume3\Windows\System32\svchost.exe'; WakeTimerContext = 'SystemEventsBroker' })
+Assert-Equal $wake.Detail 'svchost.exe, SystemEventsBroker' 'timer without device path'
+
 $report = powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\..\whyawake.ps1" -Json | Out-String | ConvertFrom-Json
-Assert-Equal $report.Version '0.1.0' 'json output on this PC'
+Assert-Equal $report.Version $WhyAwakeVersion 'json output on this PC'
 "$script:count checks passed"

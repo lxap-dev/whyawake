@@ -19,7 +19,12 @@ param(
     [switch]$Json
 )
 
-$WhyAwakeVersion = '0.1.0'
+$WhyAwakeVersion = '0.1.1'
+
+function Get-ShortName([string]$Name) {
+    # "\Device\HarddiskVolume3\Windows\System32\svchost.exe" says no more than "svchost.exe".
+    $Name -replace '^\\Device\\.*\\', ''
+}
 
 function ConvertFrom-WakeEvent {
     # Uses the raw event fields, because the message text is translated on non-English Windows.
@@ -33,7 +38,7 @@ function ConvertFrom-WakeEvent {
 
     if ($data.WakeTimerOwner) {
         $cause = 'Timer'
-        $detail = (@($data.WakeTimerOwner, $data.WakeTimerContext) | Where-Object { $_ }) -join ', '
+        $detail = (@((Get-ShortName $data.WakeTimerOwner), $data.WakeTimerContext) | Where-Object { $_ }) -join ', '
     } elseif ($data.WakeSourceText) {
         $cause = 'Device'
         $detail = $data.WakeSourceText
@@ -79,6 +84,17 @@ function ConvertFrom-PowerRequest {
         }
     }
     if ($current) { $current }
+}
+
+function Format-Blocker($Blocker) {
+    $effect = switch ($Blocker.Blocks) {
+        'DISPLAY' { 'keeps the screen on' }
+        'AWAYMODE' { 'keeps the PC running in the background instead of sleeping' }
+        default { 'keeps the PC awake' }
+    }
+    # Drivers carry a hardware ID in brackets that helps nobody.
+    $name = (Get-ShortName $Blocker.Name) -replace '\s*\([A-Z]+\\.*\)$', ''
+    "$name $effect.$(if ($Blocker.Reason) { " Reason: $($Blocker.Reason)" })"
 }
 
 function Get-WakeReport {
@@ -172,8 +188,10 @@ function Show-WakeReport {
     if (-not $Report.IsAdmin) { Write-Host '  To see which app is blocking sleep right now, run this in a terminal opened as administrator.' }
     elseif (-not $Report.SleepBlockers) { Write-Host '  No app or driver is blocking sleep right now.' }
     foreach ($blocker in $Report.SleepBlockers) {
-        Write-Host "  $($blocker.Type) $($blocker.Name) keeps $($blocker.Blocks) on. $($blocker.Reason)" -ForegroundColor Yellow
+        Write-Host "  $(Format-Blocker $blocker)" -ForegroundColor Yellow
+        if ($blocker.Type -eq 'PROCESS') { Fix "close it, or let Windows ignore it: powercfg /requestsoverride PROCESS `"$(Get-ShortName $blocker.Name)`" $($blocker.Blocks)" }
     }
+    if ($Report.SleepBlockers | Where-Object Type -eq 'DRIVER') { Write-Host '  Audio drivers stop blocking when nothing plays sound any more.' }
     foreach ($problem in $Report.Problems) { Write-Host "  Could not check: $problem" -ForegroundColor Red }
     Write-Host "`nwhyawake $WhyAwakeVersion changed nothing. Fixes marked green are commands you can run yourself, as administrator.`n" -ForegroundColor DarkGray
 }

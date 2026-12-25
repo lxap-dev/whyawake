@@ -15,8 +15,8 @@ It changes nothing. Fixes are printed for you to run yourself.
 Needs Windows 10 or 11. Paste this into PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/lxap-dev/whyawake/main/whyawake.ps1 -OutFile whyawake.ps1
-powershell -ExecutionPolicy Bypass -File .\whyawake.ps1
+irm https://raw.githubusercontent.com/lxap-dev/whyawake/main/whyawake.ps1 -OutFile "$env:TEMP\whyawake.ps1"
+powershell -ExecutionPolicy Bypass -File "$env:TEMP\whyawake.ps1"
 ```
 
 Open PowerShell **as administrator** to also see which app or driver is blocking sleep right now.
