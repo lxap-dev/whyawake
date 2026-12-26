@@ -1,5 +1,7 @@
 # whyawake
 
+[![preopen: see what this repo runs](https://lxap-dev.github.io/preopen/site/badge.svg)](https://lxap-dev.github.io/preopen/#lxap-dev/whyawake)
+
 **Why did my PC wake up at 3 am? Why does it not go to sleep?** One PowerShell script that tells you, and shows the command that fixes it.
 
 ![Example output of whyawake](docs/demo.svg)

@@ -11,4 +11,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: lxap-dev/preopen@v0.2.1
+      - uses: lxap-dev/preopen@v0.3.0
